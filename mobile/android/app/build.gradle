@@ -53,9 +53,13 @@ android {
 
     buildTypes {
         release {
+            // Auto-sign with debug keystore for GitHub Actions
             signingConfig signingConfigs.debug
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            signingConfig signingConfigs.debug
         }
     }
 }
