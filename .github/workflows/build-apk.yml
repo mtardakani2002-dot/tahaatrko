@@ -26,15 +26,12 @@ jobs:
           channel: 'stable'
           cache: true
       
-      - name: Download gradle-wrapper.jar
-        working-directory: ./mobile/android/gradle/wrapper
-        run: |
-          curl -L https://raw.githubusercontent.com/gradle/gradle/v7.6.0/gradle/wrapper/gradle-wrapper.jar -o gradle-wrapper.jar
-          file gradle-wrapper.jar
-      
-      - name: Make gradlew executable
+      - name: Regenerate Gradle Wrapper
         working-directory: ./mobile/android
-        run: chmod +x gradlew
+        run: |
+          gradle wrapper --gradle-version=7.6
+          chmod +x gradlew
+          ls -lh gradle/wrapper/
       
       - name: Get dependencies
         working-directory: ./mobile
