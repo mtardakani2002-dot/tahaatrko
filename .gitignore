@@ -19,3 +19,4 @@ dist/
 .android/
 .ios/
 pubspec.lock
+*.jar
