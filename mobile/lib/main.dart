@@ -1,107 +1,30 @@
 import 'package:flutter/material.dart';
-import 'screens/splash_screen.dart';
-
-void main() => runApp(const TahatorApp());
-
-class TahatorApp extends StatelessWidget {
-  const TahatorApp({super.key});
-  @override
-  Widget build(BuildContext context) => MaterialApp(
-    debugShowCheckedModeBanner: false,
-    title: 'تهاتر',
-    theme: ThemeData(useMaterial3: true, colorSchemeSeed: const Color(0xFF087F79)),
-    builder: (context, child) => Directionality(textDirection: TextDirection.rtl, child: child!),
-    home: const StartPage(),
-  );
+void main() => runApp(const Tahator());
+const green = Color(0xff005b4c), purple = Color(0xff7828df), ink = Color(0xff142b29);
+String fa(int n) => '$n'.split('').map((c) => '۰۱۲۳۴۵۶۷۸۹'[int.parse(c)]).join();
+class Tahator extends StatelessWidget {
+ const Tahator({super.key});
+ @override Widget build(BuildContext context) => MaterialApp(debugShowCheckedModeBanner:false,title:'تهاترکو',theme:ThemeData(useMaterial3:true,colorSchemeSeed:green,scaffoldBackgroundColor:const Color(0xfff6f8f7)),builder:(c,w)=>Directionality(textDirection:TextDirection.rtl,child:w!),home:const Home());
 }
-
-class StartPage extends StatefulWidget {
-  const StartPage({super.key});
-  @override
-  State<StartPage> createState() => _StartPageState();
+class Service {
+ final String name,category; final IconData icon; final int coins;
+ const Service(this.name,this.category,this.icon,this.coins);
 }
-class _StartPageState extends State<StartPage> {
-  @override
-  void initState() {
-    super.initState();
-    Future.delayed(const Duration(seconds: 3), () {
-      if (mounted) Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const WelcomePage()));
-    });
-  }
-  @override
-  Widget build(BuildContext context) => const SplashScreen();
-}
-
-class WelcomePage extends StatelessWidget {
-  const WelcomePage({super.key});
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(child: Center(child: SingleChildScrollView(padding: const EdgeInsets.all(28), child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const Icon(Icons.handshake_outlined, size: 90, color: Color(0xFF087F79)),
-        const SizedBox(height: 20),
-        Text('به تهاتر خوش آمدید', textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineMedium),
-        const SizedBox(height: 12),
-        const Text('مهارت‌ها را با همسایه‌های خود مبادله کنید.', textAlign: TextAlign.center),
-        const SizedBox(height: 32),
-        const Card(child: Padding(padding: EdgeInsets.all(16), child: Text('نسخه آزمایشی بزرگسالان؛ اطلاعات نمونه هستند. ثبت‌نام واقعی و ارسال پیامک هنوز فعال نیست.'))),
-        const SizedBox(height: 20),
-        FilledButton(onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const Dashboard())), child: const Text('ورود به محیط آزمایشی')),
-      ],
-    )))),
-  );
-}
-
-class Skill {
-  final String title, category, area;
-  final int credits;
-  const Skill(this.title, this.category, this.area, this.credits);
-}
-const sampleSkills = [Skill('آموزش زبان انگلیسی','آموزش','محله نمونه', 3), Skill('تعمیر رایانه','فناوری','محله نمونه', 5), Skill('آموزش آشپزی','هنر و زندگی','محله مجاور', 2), Skill('طراحی گرافیک','فناوری','محله مجاور', 4)];
-
-class Dashboard extends StatefulWidget {
-  const Dashboard({super.key});
-  @override
-  State<Dashboard> createState() => _DashboardState();
-}
-class _DashboardState extends State<Dashboard> {
-  int tab = 0;
-  String query = '', category = 'همه';
-  final List<Skill> requests = [];
-  void request(Skill skill) async {
-    final ok = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(title: const Text('درخواست آزمایشی'), content: Text('${skill.title}\n${skill.credits} سکه اعتباری پیشنهادی\nاین درخواست فقط در حافظه برنامه ثبت می‌شود و برای کسی ارسال نمی‌شود.'), actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('انصراف')), FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('ثبت نمونه'))]));
-    if (!mounted || ok != true) return;
-    setState(() { requests.add(skill); tab = 2; });
-  }
-  Widget skillList() {
-    final filtered = sampleSkills.where((s) => (category == 'همه' || s.category == category) && '${s.title} ${s.area}'.contains(query.trim())).toList();
-    return ListView(padding: const EdgeInsets.all(16), children: [
-      TextField(onChanged: (v) => setState(() => query = v), decoration: const InputDecoration(prefixIcon: Icon(Icons.search), labelText: 'جستجوی مهارت', border: OutlineInputBorder())),
-      const SizedBox(height: 12),
-      Wrap(spacing: 8, children: ['همه','آموزش','فناوری','هنر و زندگی'].map((c) => ChoiceChip(label: Text(c), selected: category == c, onSelected: (_) => setState(() => category = c))).toList()),
-      const SizedBox(height: 12),
-      if (filtered.isEmpty) const Center(child: Text('نتیجه‌ای یافت نشد')),
-      for (final s in filtered) Card(child: ListTile(title: Text(s.title), subtitle: Text('${s.area} • ${s.credits} سکه'), trailing: const Icon(Icons.chevron_left), onTap: () => request(s))),
-    ]);
-  }
-  @override
-  Widget build(BuildContext context) {
-    final pages = <Widget>[
-      ListView(padding: const EdgeInsets.all(16), children: [
-        const Text('سلام، کاربر آزمایشی', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 16),
-        Card(color: Theme.of(context).colorScheme.primaryContainer, child: const Padding(padding: EdgeInsets.all(24), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('موجودی سکه اعتباری'), SizedBox(height: 8), Text('۰ سکه', style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold)), Text('موجودی نمونه؛ بدون ارزش مالی')]))),
-        const SizedBox(height: 16),
-        FilledButton.icon(onPressed: () => setState(() => tab = 1), icon: const Icon(Icons.search), label: const Text('جستجوی خدمات محلی')),
-        const SizedBox(height: 16),
-        const Text('پیشنهادهای نمونه محله', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-        for (final s in sampleSkills.take(2)) Card(child: ListTile(title: Text(s.title), subtitle: Text('${s.credits} سکه'), onTap: () => request(s))),
-      ]),
-      skillList(),
-      ListView(padding: const EdgeInsets.all(16), children: [const Text('درخواست‌های آزمایشی؛ فقط تا زمان باز بودن برنامه'), if (requests.isEmpty) const Padding(padding: EdgeInsets.all(24), child: Text('هنوز درخواستی ثبت نشده است.')), for (int i = 0; i < requests.length; i++) Card(child: ListTile(title: Text(requests[i].title), subtitle: const Text('ثبت محلی؛ ارسال نشده'), trailing: IconButton(tooltip: 'حذف درخواست', icon: const Icon(Icons.delete_outline), onPressed: () => setState(() => requests.removeAt(i))))) ]),
-      ListView(padding: const EdgeInsets.all(16), children: [const Icon(Icons.account_circle_outlined, size: 80), const Center(child: Text('کاربر آزمایشی')), const ListTile(title: Text('احراز هویت'), subtitle: Text('فعال نشده')), const ListTile(title: Text('سرور و پیامک'), subtitle: Text('متصل نیست')), OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('خروج از محیط آزمایشی'))]),
-    ];
-    return Scaffold(appBar: AppBar(title: const Text('تهاتر'), actions: const [Padding(padding: EdgeInsets.all(12), child: Center(child: Text('آزمایشی')))]), body: pages[tab], bottomNavigationBar: NavigationBar(selectedIndex: tab, onDestinationSelected: (i) => setState(() => tab = i), destinations: const [NavigationDestination(icon: Icon(Icons.home_outlined), label: 'خانه'), NavigationDestination(icon: Icon(Icons.search), label: 'خدمات'), NavigationDestination(icon: Icon(Icons.swap_horiz), label: 'تهاترها'), NavigationDestination(icon: Icon(Icons.person_outline), label: 'پروفایل')]));
-  }
+const services=[Service('تعمیر کولر گازی','تعمیرات',Icons.ac_unit,5),Service('آموزش زبان انگلیسی','آموزش',Icons.school,3),Service('طراحی گرافیک','دیجیتال',Icons.design_services,4),Service('نگهداری باغچه','باغ و فضای سبز',Icons.yard,2)];
+class Home extends StatefulWidget {const Home({super.key}); @override State<Home> createState()=>_HomeState();}
+class _HomeState extends State<Home>{
+ int tab=0; String category='همه',query=''; final requests=<String>[];
+ final cats=const ['تعمیرات','آموزش','سلامت','خانه و ساختمان','دیجیتال','باغ و فضای سبز','حمل و نقل','سایر خدمات'];
+ final icons=const [Icons.build,Icons.school,Icons.favorite,Icons.home_work,Icons.computer,Icons.yard,Icons.local_shipping,Icons.grid_view];
+ Widget panel(Widget child)=>Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(22),border:Border.all(color:const Color(0xffe5ebe8))),child:child);
+ Widget heading(String s)=>Padding(padding:const EdgeInsets.symmetric(vertical:14),child:Text(s,style:const TextStyle(fontSize:20,fontWeight:FontWeight.w800,color:ink)));
+ void detail(Service s)=>showModalBottomSheet(context:context,isScrollControlled:true,showDragHandle:true,builder:(c)=>SafeArea(child:Padding(padding:const EdgeInsets.all(24),child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.stretch,children:[Icon(s.icon,size:72,color:green),heading(s.name),Text('${fa(s.coins)} سکه پیشنهادی • خدمت نمونه'),const SizedBox(height:12),const Text('این خدمت آزمایشی است و ارائه‌دهنده واقعی ندارد.'),const SizedBox(height:20),FilledButton(onPressed:(){Navigator.pop(c);setState((){requests.add(s.name);tab=3;});},child:const Text('ثبت درخواست آزمایشی'))]))));
+ Widget tile(Service s)=>Padding(padding:const EdgeInsets.only(bottom:10),child:InkWell(borderRadius:BorderRadius.circular(22),onTap:()=>detail(s),child:panel(Row(children:[Container(width:60,height:60,decoration:BoxDecoration(color:const Color(0xffe0f5ed),borderRadius:BorderRadius.circular(18)),child:Icon(s.icon,color:green,size:30)),const SizedBox(width:14),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(s.name,style:const TextStyle(fontWeight:FontWeight.bold,fontSize:16)),const Text('محله نمونه',style:TextStyle(color:Colors.grey))])),Text('${fa(s.coins)} سکه',style:const TextStyle(color:green,fontWeight:FontWeight.bold)),const Icon(Icons.chevron_left)]))));
+ Widget wallet()=>Container(padding:const EdgeInsets.all(22),decoration:BoxDecoration(borderRadius:BorderRadius.circular(28),gradient:const LinearGradient(colors:[Color(0xff7020d5),Color(0xff142b49),Color(0xff007d60)])),child:Row(children:[const Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('سکه اعتباری من',style:TextStyle(color:Colors.white70)),SizedBox(height:12),Text('۰ سکه',style:TextStyle(color:Colors.white,fontSize:36,fontWeight:FontWeight.w900)),Text('کیف پول آزمایشی',style:TextStyle(color:Colors.white70))])),Container(padding:const EdgeInsets.all(15),decoration:const BoxDecoration(color:Color(0xffffd45c),shape:BoxShape.circle),child:const Icon(Icons.currency_exchange,size:38,color:Color(0xff855300)))]));
+ Widget dashboard()=>ListView(padding:const EdgeInsets.all(18),children:[const Text('مهارت‌ها، نزدیک‌تر از همیشه',style:TextStyle(fontSize:22,fontWeight:FontWeight.w900,color:ink)),const SizedBox(height:6),const Text('موقعیت: محله نمونه • نسخه آزمایشی'),const SizedBox(height:18),wallet(),heading('دسته‌بندی خدمات'),GridView.builder(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),itemCount:8,gridDelegate:const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:4,crossAxisSpacing:8,mainAxisSpacing:8,childAspectRatio:.82),itemBuilder:(c,i)=>InkWell(onTap:()=>setState((){category=cats[i];tab=1;}),child:Container(decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(18)),padding:const EdgeInsets.all(5),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[Icon(icons[i],size:29,color:i.isEven?purple:green),const SizedBox(height:7),Text(cats[i],textAlign:TextAlign.center,style:const TextStyle(fontSize:11,fontWeight:FontWeight.w600))])))),const SizedBox(height:18),panel(Row(children:[const Icon(Icons.handshake,size:44,color:purple),const SizedBox(width:12),const Expanded(child:Text('مهارتت را عرضه کن و نیازت را با تهاتر برطرف کن',style:TextStyle(fontWeight:FontWeight.bold))),IconButton(onPressed:()=>setState(()=>tab=2),icon:const Icon(Icons.arrow_back,color:purple))])),heading('خدمات نزدیک شما'),...services.map(tile)]);
+ Widget search()=>ListView(padding:const EdgeInsets.all(18),children:[TextField(onChanged:(v)=>setState(()=>query=v),decoration:InputDecoration(hintText:'چه خدمتی نیاز داری؟',prefixIcon:const Icon(Icons.search),filled:true,fillColor:Colors.white,border:OutlineInputBorder(borderRadius:BorderRadius.circular(22),borderSide:BorderSide.none))),const SizedBox(height:12),Wrap(spacing:6,children:['همه',...cats].map((s)=>ChoiceChip(label:Text(s),selected:category==s,onSelected:(_)=>setState(()=>category=s))).toList()),heading('نتایج نمونه'),...services.where((s)=>(category=='همه'||s.category==category)&&s.name.contains(query)).map(tile),if(!services.any((s)=>(category=='همه'||s.category==category)&&s.name.contains(query)))const Text('خدمتی یافت نشد')]);
+ Widget create()=>ListView(padding:const EdgeInsets.all(18),children:[heading('ثبت درخواست'),panel(const Text('درخواست‌های این نسخه فقط روی گوشی و تا زمان بسته شدن برنامه نگهداری می‌شوند.')),const SizedBox(height:12),TextField(decoration:const InputDecoration(labelText:'عنوان درخواست'),onSubmitted:(v){if(v.trim().isNotEmpty)setState((){requests.add(v.trim());tab=3;});}),const Text('برای ثبت نمونه، کلید تأیید صفحه‌کلید را بزنید.')]);
+ Widget inbox()=>ListView(padding:const EdgeInsets.all(18),children:[heading('درخواست‌های من'),if(requests.isEmpty)panel(const Text('هنوز درخواستی ثبت نشده است.')),...requests.asMap().entries.map((e)=>panel(ListTile(title:Text(e.value),subtitle:const Text('آزمایشی • ارسال نشده'),trailing:IconButton(icon:const Icon(Icons.delete_outline),onPressed:()=>setState(()=>requests.removeAt(e.key))))))]);
+ Widget profile()=>ListView(padding:const EdgeInsets.all(18),children:[const CircleAvatar(radius:42,child:Icon(Icons.person,size:40)),heading('کاربر آزمایشی'),wallet(),const SizedBox(height:16),panel(const Text('ثبت‌نام و احراز هویت پس از راه‌اندازی سرور فعال خواهد شد.'))]);
+ @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(automaticallyImplyLeading:false,backgroundColor:const Color(0xfff6f8f7),title:Row(children:[const Icon(Icons.swap_horizontal_circle,color:green,size:36),const SizedBox(width:8),const Text('تهاترکو',style:TextStyle(fontWeight:FontWeight.w900,color:ink)),const Spacer(),Container(padding:const EdgeInsets.symmetric(horizontal:10,vertical:5),decoration:BoxDecoration(color:const Color(0xffe6e0fa),borderRadius:BorderRadius.circular(20)),child:const Text('آزمایشی',style:TextStyle(fontSize:12,color:purple)))])),body:SafeArea(child:[dashboard(),search(),create(),inbox(),profile()][tab]),bottomNavigationBar:NavigationBar(selectedIndex:tab,onDestinationSelected:(i)=>setState(()=>tab=i),destinations:const [NavigationDestination(icon:Icon(Icons.home_outlined),selectedIcon:Icon(Icons.home),label:'خانه'),NavigationDestination(icon:Icon(Icons.search),label:'جستجو'),NavigationDestination(icon:Icon(Icons.add_circle,color:purple,size:32),label:'ثبت درخواست'),NavigationDestination(icon:Icon(Icons.swap_horiz),label:'تهاترها'),NavigationDestination(icon:Icon(Icons.person_outline),label:'پروفایل')]));
 }
