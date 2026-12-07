@@ -97,21 +97,6 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
-  # فارسی فونت‌ها
-  fonts:
-    - family: Yekan
-      fonts:
-        - asset: assets/fonts/YekanBakh-Regular.ttf
-        - asset: assets/fonts/YekanBakh-Bold.ttf
-          weight: 700
-        - asset: assets/fonts/YekanBakh-ExtraBold.ttf
-          weight: 800
-    - family: Vazir
-      fonts:
-        - asset: assets/fonts/Vazir-Regular.ttf
-        - asset: assets/fonts/Vazir-Bold.ttf
-          weight: 700
-
   # Assets
   assets:
     - assets/images/
