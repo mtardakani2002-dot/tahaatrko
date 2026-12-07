@@ -23,10 +23,14 @@ jobs:
       
       - run: cd mobile && flutter pub get
       
-      - run: cd mobile && flutter build apk --release 2>&1 | tail -100
+      - run: cd mobile && flutter build apk --release
+      
+      - run: ls -lah mobile/build/app/outputs/flutter-apk/ || echo "Directory not found"
+      
+      - run: find mobile -name "*.apk" -type f
       
       - uses: actions/upload-artifact@v4
-        if: success()
         with:
           name: app-release.apk
           path: mobile/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: warn
